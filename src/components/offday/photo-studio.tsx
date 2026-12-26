@@ -14,6 +14,7 @@ import {
   type NhiFilterId,
 } from "@/lib/offday/nhi-filters";
 import { downloadDataUrl, shareImage } from "@/lib/offday/share-image";
+import { AnimatedFlowerOverlay } from "./flower-overlay";
 import { PoseOverlay, ViewfinderMarks } from "./pose-frames";
 import { V2_LOGO } from "./v2";
 
@@ -123,8 +124,15 @@ export function PhotoStudio({ animalId, animalName, onCancel, onConfirm }: Photo
   }, [zoom, hwZoomSupported, step]);
 
   // Re-render filtered canvas whenever filter settings change on step 3.
+  // Note: `flower` uses the live 60fps <AnimatedFlowerOverlay /> in preview,
+  // and bakes high-res JPEG only on Download / Confirm.
   useEffect(() => {
     if (step !== "filter" || !selectedPhoto) return;
+    if (!legacyMode && filterId === "flower") {
+      setFilteredSrc("");
+      setBusy(false);
+      return;
+    }
     const job = ++renderJobRef.current;
     const timer = window.setTimeout(() => {
       setBusy(true);
@@ -220,18 +228,53 @@ export function PhotoStudio({ animalId, animalName, onCancel, onConfirm }: Photo
     }
   };
 
-  const downloadCurrent = () => {
+  const downloadCurrent = async () => {
+    if (!selectedPhoto) return;
+    if (step === "filter" && !legacyMode && filterId === "flower") {
+      setBusy(true);
+      try {
+        const baked = await renderNhiFilter(selectedPhoto, {
+          filterId,
+          animalId,
+          animalNameVi,
+          density,
+          seed,
+          timeText,
+          width: 1080,
+        });
+        downloadDataUrl(baked, `offday-${animalId}-flower.jpg`);
+        showToast("Đã tải ảnh về máy.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     const src = step === "filter" ? filteredSrc || selectedPhoto : selectedPhoto;
-    if (!src) return;
     const modeTag = step === "filter" ? (legacyMode ?? filterId) : "raw";
     downloadDataUrl(src, `offday-${animalId}-${modeTag}.jpg`);
     showToast("Đã tải ảnh về máy.");
   };
 
   const shareCurrent = async () => {
-    const src = filteredSrc || selectedPhoto;
-    if (!src) return;
+    if (!selectedPhoto) return;
     const modeTag = legacyMode ?? filterId;
+    let src = filteredSrc || selectedPhoto;
+    if (!legacyMode && filterId === "flower") {
+      setBusy(true);
+      try {
+        src = await renderNhiFilter(selectedPhoto, {
+          filterId,
+          animalId,
+          animalNameVi,
+          density,
+          seed,
+          timeText,
+          width: 1080,
+        });
+      } finally {
+        setBusy(false);
+      }
+    }
     const outcome = await shareImage(src, {
       title: animalNameVi,
       text: animalNameVi,
@@ -348,7 +391,7 @@ export function PhotoStudio({ animalId, animalName, onCancel, onConfirm }: Photo
               className="od-nhi-dl-badge"
               aria-label="Tải ảnh"
               data-testid="od-nhi-review-download"
-              onClick={downloadCurrent}
+              onClick={() => void downloadCurrent()}
             >
               <DownloadIcon />
             </button>
@@ -357,11 +400,14 @@ export function PhotoStudio({ animalId, animalName, onCancel, onConfirm }: Photo
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              className="od-nhi-preview is-filtered"
+              className={`od-nhi-preview${!legacyMode && filterId === "flower" ? "" : " is-filtered"}`}
               data-testid="od-photo-result"
-              src={filteredSrc || selectedPhoto}
+              src={!legacyMode && filterId === "flower" ? selectedPhoto : filteredSrc || selectedPhoto}
               alt={animalNameVi}
             />
+            {!legacyMode && filterId === "flower" ? (
+              <AnimatedFlowerOverlay density={density} seed={seed} />
+            ) : null}
             {busy ? (
               <div className="od-nhi-busy" role="status">
                 Đang áp filter…
@@ -499,7 +545,7 @@ export function PhotoStudio({ animalId, animalName, onCancel, onConfirm }: Photo
               className="od-nhi-icon-btn sm"
               aria-label="Tải ảnh"
               data-testid="od-photo-save"
-              onClick={downloadCurrent}
+              onClick={() => void downloadCurrent()}
             >
               <DownloadIcon />
             </button>

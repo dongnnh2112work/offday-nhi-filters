@@ -593,3 +593,36 @@
   padding: 6px 14px; border-radius: 999px; background: #181818; color: #fff;
   font-size: 12px; font-weight: 700; pointer-events: none;
 }
+
+/* Live animated flowers overlay for Nhi's `flower` filter */
+.od-nhi-flower-overlay {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+.od-fl-bloom {
+  transform-box: fill-box; transform-origin: center;
+  animation: od-fl-bloom var(--fl-bloom-dur, 0.55s) cubic-bezier(0.22, 1.38, 0.36, 1) var(--fl-delay, 0s) both;
+}
+.od-fl-sway {
+  animation: od-fl-sway var(--fl-sway-dur, 3.6s) ease-in-out var(--fl-delay, 0s) infinite alternate;
+}
+.od-fl-float {
+  transform-box: fill-box; transform-origin: center;
+  animation: od-fl-float var(--fl-sway-dur, 4.2s) ease-in-out var(--fl-delay, 0s) infinite alternate;
+}
+@keyframes od-fl-bloom {
+  0% { opacity: 0; transform: scale(0.18) rotate(-18deg); }
+  70% { opacity: 1; transform: scale(1.09) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes od-fl-sway {
+  0% { transform: rotate(calc(var(--fl-sway-amp, 5deg) * -1)); }
+  100% { transform: rotate(var(--fl-sway-amp, 5deg)); }
+}
+@keyframes od-fl-float {
+  0% { transform: translateY(-4px) rotate(calc(var(--fl-sway-amp, 3deg) * -1)); }
+  100% { transform: translateY(5px) rotate(var(--fl-sway-amp, 3deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-fl-bloom, .od-fl-sway, .od-fl-float { animation: none; }
+}
