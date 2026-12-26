@@ -439,16 +439,16 @@
 .od-nhi-studio {
   position: fixed; inset: 0; z-index: 60;
   display: flex; flex-direction: column; align-items: center;
-  max-width: 430px; margin: 0 auto; padding: 14px 18px 20px;
+  max-width: 430px; margin: 0 auto; padding: 10px 16px 14px;
   background: #ffffff; color: #181818;
   font-family: "Be Vietnam Pro", "Quicksand", system-ui, sans-serif;
   overflow-y: auto;
 }
 .od-nhi-head {
-  position: relative; width: 100%; height: 52px;
+  position: relative; width: 100%; height: 44px;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.od-nhi-logo { height: 42px; width: auto; object-fit: contain; }
+.od-nhi-logo { height: 36px; width: auto; object-fit: contain; }
 .od-nhi-lib-pill {
   position: absolute; right: 0; top: 50%; transform: translateY(-50%);
   height: 30px; padding: 0 12px; border-radius: 999px;
@@ -458,8 +458,8 @@
 .od-nhi-lib-pill:disabled { opacity: .45; cursor: default; }
 
 .od-nhi-stage {
-  position: relative; width: 100%; max-width: 348px; aspect-ratio: 3 / 4;
-  margin-top: 8px; flex-shrink: 0; overflow: hidden;
+  position: relative; width: 100%; max-width: 326px; aspect-ratio: 3 / 4;
+  margin-top: 6px; flex-shrink: 0; overflow: hidden;
   border: 2px solid #181818;
   border-radius: 34px 28px 32px 30px / 28px 34px 29px 33px;
   background: #f5f5f3;
@@ -625,4 +625,33 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .od-fl-bloom, .od-fl-sway, .od-fl-float { animation: none; }
+}
+
+/* Badge collage preview on TitlesScreen (replaces blank grey placeholder) */
+.od-v2-badge-collage {
+  background: #F9F37B !important;
+  border: 2.5px solid #181818;
+  border-radius: 26px 22px 24px 28px / 22px 28px 24px 26px;
+  padding: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+}
+.od-badge-grid {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px;
+}
+.od-badge-photo {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 14px; border: 2px solid #181818; background: #fff;
+}
+.od-badge-photo.p0 { transform: rotate(-2.5deg); }
+.od-badge-photo.p1 { transform: rotate(2deg); }
+.od-badge-photo.p2 { transform: rotate(1.8deg); }
+.od-badge-photo.p3 { transform: rotate(-2deg); }
+.od-badge-stamp {
+  position: absolute; right: 12px; bottom: 12px;
+  padding: 4px 10px; border-radius: 999px;
+  background: #181818; color: #fff;
+  font: 700 13px/1 "Be Vietnam Pro", system-ui, sans-serif;
 }
